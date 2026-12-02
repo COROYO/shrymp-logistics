@@ -133,7 +133,7 @@ describe("SlipBody pack control", () => {
     expect(pick).not.toContain("Seite(n)");
   });
 
-  it("prints a gray four-eyes box when replacements are zero and the order is small", () => {
+  it("prints a red light and the Neukunde hint on a first order", () => {
     const config = resolvePackControl({ enabled: true });
     const html = renderToStaticMarkup(
       createElement(SlipBody, {
@@ -157,12 +157,43 @@ describe("SlipBody pack control", () => {
       }),
     );
     const pick = articles(html)[1]!;
-    expect(pick).toContain("Keine");
+    expect(pick).toContain('data-ampel="red"');
+    expect(pick).toContain("Neukunde");
     expect(pick).toContain("0 Nachlieferungen");
     expect(pick).toContain("249,00 EUR");
-    expect(pick).toContain("bg-[#F3F4F6]");
+    expect(pick).toContain("Erforderlich");
+    expect(pick).toContain("Neukunde / erhöhte Aufmerksamkeit.");
+    expect(pick).not.toContain("Ampel Rot");
+  });
+
+  it("prints a gray four-eyes box when a returning customer has no warning", () => {
+    const config = resolvePackControl({ enabled: true });
+    const html = renderToStaticMarkup(
+      createElement(SlipBody, {
+        data: view(true, {
+          header: config.header,
+          active: {
+            assessment: evaluatePackControl(
+              {
+                priorOrderCount: 2,
+                replacementCount: 0,
+                currentTotalCents: 24_900,
+                currency: "EUR",
+              },
+              config,
+            ),
+            footer: config.footer_text,
+            packedByLabel: config.packed_by_label,
+            checkedByLabel: config.checked_by_label,
+          },
+        }),
+      }),
+    );
+    const pick = articles(html)[1]!;
+    expect(pick).toContain('data-ampel="green"');
+    expect(pick).toContain("Keine");
+    expect(pick).toContain("0 Nachlieferungen");
     expect(pick).not.toContain("Vier-Augen-Prinzip erforderlich");
-    expect(pick).not.toContain("Neukunde");
     expect(pick).not.toContain("#D0121A");
   });
 

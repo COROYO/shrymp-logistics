@@ -139,18 +139,17 @@ export function PackControlForm({ current }: { current: PackControlConfig }) {
       <fieldset className="space-y-4">
         <legend className={labelClass}>Vier Augen</legend>
         <p className="text-xs text-brand-navy/60">
-          Die linke Box ist rot bei Ampel Rot oder großer Bestellung und gelb
-          bei Orange. Ohne diesen Hinweis bleibt sie grau. Neukunde heißt:
-          keine frühere, nicht stornierte Bestellung. Ohne Kundennummer und
-          ohne E-Mail gilt der Auftrag ebenfalls als Neukunde. Das allein
-          färbt die Box nicht; der Name steht nur mit auf dem Hinweis, wenn
-          Vier Augen schon gilt.
+          Die linke Box ist rot bei Ampel Rot, Neukunde oder großer Bestellung
+          und gelb bei Orange. Ohne diesen Hinweis bleibt sie grau. Neukunde
+          heißt: keine frühere, nicht stornierte Bestellung. Ohne Kundennummer
+          und ohne E-Mail gilt der Auftrag ebenfalls als Neukunde. Die Ampel
+          wird dann rot, auch bei 0 Nachlieferungen, und nennt den Grund.
         </p>
         <div className="space-y-2">
           <Check
             name="new_customer_four_eyes"
             checked={current.new_customer_four_eyes}
-            label="Neukunde zusätzlich im Hinweis nennen"
+            label="Neukunde färbt die Ampel rot"
           />
           <Check
             name="red_four_eyes"

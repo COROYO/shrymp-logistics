@@ -6,9 +6,10 @@ import { z } from "zod";
  * A 0 € order stands in for a complaint / replacement shipment
  * ("Nachlieferung"). The traffic light counts those orders for the customer.
  * Four-eyes is a second person; orange alone means the packer rechecks.
- * A new customer (no earlier non-cancelled order) is named on that warning.
- * It does not color the slip on its own: green ampel and an order under the
- * large-order threshold stay a plain gray box.
+ * A new customer (no earlier non-cancelled order) turns the light red and is
+ * named on the light and on the warning. The replacement count stays visible,
+ * so a red light with zero replacements is explained by that hint.
+ * With no red or yellow warning the four-eyes box stays plain gray.
  */
 
 export const PICK_HEADER_FLAG_KEYS = [
@@ -31,7 +32,7 @@ export type PickHeaderFlags = Record<PickHeaderFlag, boolean>;
 
 export const DEFAULT_PACK_FOOTER = [
   "Ampel: Grün = 0 / Orange = 1 / Rot = ab 2 fehlerbedingten Nachlieferungen.",
-  "Vier Augen: Rot oder über 300 EUR. Orange: erneute Kontrolle durch den Packer.",
+  "Vier Augen: Neukunde, Rot oder über 300 EUR. Orange: erneute Kontrolle durch den Packer.",
   "Intern archivieren.",
 ].join("\n");
 
@@ -140,6 +141,8 @@ export type PackAssessment = {
   ampel: AmpelLevel;
   replacementCount: number;
   replacementLabel: string;
+  /** Why the light is red besides the replacement count. Null otherwise. */
+  ampelHint: string | null;
   orderValueLabel: string;
   /** Set when the order is at or above the large-order threshold. */
   orderValueHint: string | null;
@@ -358,18 +361,22 @@ export function evaluatePackControl(
 ): PackAssessment {
   const currency = history.currency || "EUR";
   const isNew = history.priorOrderCount === 0;
-  const ampel = ampelLevel(history.replacementCount, config);
+  const replacementAmpel = ampelLevel(history.replacementCount, config);
+  const newCustomerRed = isNew && config.new_customer_four_eyes;
+  const ampel: AmpelLevel =
+    replacementAmpel === "red" || newCustomerRed ? "red" : replacementAmpel;
   const cents = history.currentTotalCents;
   const isLarge = cents != null && cents >= config.large_order_cents;
   const fourEyes =
-    (ampel === "red" && config.red_four_eyes) ||
+    newCustomerRed ||
+    (replacementAmpel === "red" && config.red_four_eyes) ||
     (isLarge && config.large_order_four_eyes);
 
   let banner: PackAssessment["banner"] = null;
   if (fourEyes) {
     const reasons: string[] = [];
-    if (isNew && config.new_customer_four_eyes) reasons.push("Neukunde");
-    if (ampel === "red" && config.red_four_eyes) reasons.push("Ampel Rot");
+    if (newCustomerRed) reasons.push("Neukunde");
+    if (replacementAmpel === "red" && config.red_four_eyes) reasons.push("Ampel Rot");
     if (isLarge && config.large_order_four_eyes) {
       reasons.push(
         `${config.large_order_label} (> ${formatThreshold(config.large_order_cents)} ${currency})`,
@@ -390,6 +397,7 @@ export function evaluatePackControl(
     ampel,
     replacementCount: history.replacementCount,
     replacementLabel: replacementLabel(history.replacementCount),
+    ampelHint: newCustomerRed ? "Neukunde" : null,
     orderValueLabel: cents == null ? "—" : formatEuroAmount(cents, currency),
     orderValueHint: isLarge ? config.large_order_label : null,
     banner,

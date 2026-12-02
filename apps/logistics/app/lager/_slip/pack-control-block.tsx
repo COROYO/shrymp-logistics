@@ -34,6 +34,14 @@ export function PackControlBlock({ assessment }: { assessment: PackAssessment })
           >
             {assessment.replacementLabel}
           </div>
+          {assessment.ampelHint ? (
+            <div
+              className="mt-1 text-[8.5pt] font-bold uppercase leading-tight tracking-[0.04em]"
+              style={{ color: ampelColor }}
+            >
+              {assessment.ampelHint}
+            </div>
+          ) : null}
         </Card>
         <Card label="Bestellwert">
           <div className="text-[13pt] font-bold leading-tight text-zinc-900">

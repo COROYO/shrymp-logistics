@@ -62,7 +62,7 @@ describe("evaluatePackControl", () => {
     });
   });
 
-  it("stays quiet for a new customer when the ampel is green and the order is small", () => {
+  it("turns the light red for a new customer and names that hint", () => {
     const result = evaluatePackControl(
       {
         priorOrderCount: 0,
@@ -72,8 +72,29 @@ describe("evaluatePackControl", () => {
       },
       config,
     );
-    expect(result.ampel).toBe("green");
+    expect(result.ampel).toBe("red");
+    expect(result.replacementLabel).toBe("0 Nachlieferungen");
+    expect(result.ampelHint).toBe("Neukunde");
     expect(result.orderValueHint).toBeNull();
+    expect(result.banner).toEqual({
+      tone: "four_eyes",
+      title: "Vier-Augen-Prinzip erforderlich",
+      detail: "Neukunde / erhöhte Aufmerksamkeit.",
+    });
+  });
+
+  it("leaves a returning customer green when nothing else applies", () => {
+    const result = evaluatePackControl(
+      {
+        priorOrderCount: 2,
+        replacementCount: 0,
+        currentTotalCents: 24_900,
+        currency: "EUR",
+      },
+      config,
+    );
+    expect(result.ampel).toBe("green");
+    expect(result.ampelHint).toBeNull();
     expect(result.banner).toBeNull();
   });
 
