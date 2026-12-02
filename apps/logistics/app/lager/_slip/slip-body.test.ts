@@ -2,10 +2,16 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { resolveSlipBranding } from "@/lib/slip/defaults";
+import {
+  evaluatePackControl,
+  PACK_CONTROL_EXAMPLE,
+  resolvePackControl,
+} from "@/lib/pack-control";
+import type { PackControlSlip } from "@/lib/pack-control";
 import type { SlipViewData } from "./types";
 import { SlipBody } from "./slip-body";
 
-function view(printPickList: boolean): SlipViewData {
+function view(printPickList: boolean, packControl: PackControlSlip | null = null): SlipViewData {
   return {
     orderId: "o1",
     orderName: "#1001",
@@ -45,6 +51,7 @@ function view(printPickList: boolean): SlipViewData {
     }),
     batchesEnabled: false,
     qrDataUrl: null,
+    packControl,
   };
 }
 
@@ -81,5 +88,72 @@ describe("SlipBody pick list", () => {
     expect(pick).not.toContain("Bitte klingeln");
     expect(pick).not.toContain("Seite(n)");
     expect(pick).not.toContain("page-break-after");
+  });
+});
+
+describe("SlipBody pack control", () => {
+  it("prints the traffic light, signatures and legend above the lines", () => {
+    const config = resolvePackControl({ enabled: true });
+    const html = renderToStaticMarkup(
+      createElement(SlipBody, {
+        data: view(true, {
+          header: config.header,
+          active: {
+            assessment: evaluatePackControl(PACK_CONTROL_EXAMPLE, config),
+            footer: config.footer_text,
+            packedByLabel: config.packed_by_label,
+            checkedByLabel: config.checked_by_label,
+          },
+        }),
+      }),
+    );
+    const pages = articles(html);
+    expect(pages).toHaveLength(2);
+    expect(pages[0]).not.toContain("Nachlieferung");
+    expect(pages[0]).toContain("Seite(n)");
+
+    const pick = pages[1]!;
+    expect(pick).toContain("Vier Augen");
+    expect(pick).toContain("Erforderlich");
+    expect(pick).toContain("#D0121A");
+    expect(pick).not.toContain("Kundenklasse");
+    expect(pick).toContain("1 Nachlieferung");
+    expect(pick).toContain("487,90 EUR");
+    expect(pick).toContain("Große Bestellung");
+    expect(pick).toContain("Vier-Augen-Prinzip erforderlich");
+    expect(pick).toContain("Große Bestellung (&gt; 300 EUR) / erhöhte Aufmerksamkeit.");
+    expect(pick).toContain("gepackt von");
+    expect(pick).toContain("kontrolliert von");
+    expect(pick).toContain("Intern archivieren.");
+    expect(pick).toContain("Dose");
+    expect(pick.indexOf("Vier Augen")).toBeLessThan(pick.indexOf("Dose"));
+    expect(pick).not.toContain("Lieferadresse");
+    expect(pick).not.toContain("Seite(n)");
+  });
+
+  it("hides letterhead parts on the pick list and keeps the delivery note", () => {
+    const html = renderToStaticMarkup(
+      createElement(SlipBody, {
+        data: view(true, {
+          header: resolvePackControl({
+            header: {
+              show_address: false,
+              show_email: false,
+              show_document_title: false,
+              show_eyebrow: false,
+            },
+          }).header,
+          active: null,
+        }),
+      }),
+    );
+    const pages = articles(html);
+    const branding = resolveSlipBranding(null);
+    expect(pages[0]).toContain(branding.company_line);
+    expect(pages[1]).not.toContain(branding.company_line);
+    expect(pages[1]).not.toContain("Pickliste");
+    expect(pages[1]).not.toContain("Nachlieferung");
+    expect(pages[1]).not.toContain("gepackt von");
+    expect(pages[1]).toContain(branding.brand_name);
   });
 });

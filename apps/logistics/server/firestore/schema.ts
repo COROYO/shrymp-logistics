@@ -8,6 +8,7 @@ import {
   DEFAULT_SHOPIFY_WRITEBACK_INVENTORY,
   DEFAULT_SHOPIFY_WRITEBACK_TAGS,
 } from "@/lib/lager/defaults";
+import { PackControlConfigSchema } from "@/lib/pack-control";
 import {
   SHOPIFY_FULFILLMENT_STATUSES,
   SHOPIFY_PAYMENT_STATUSES,
@@ -923,6 +924,14 @@ export const ShopSchema = z.object({
   dhl_config: DhlConfigSchema.optional(),
   /** Per-shop packing slip (Lieferschein) branding. */
   slip_branding: SlipBrandingSchema.optional(),
+  /**
+   * Pick-list traffic light and letterhead. Absent until the shop saves
+   * Einstellungen → Packkontrolle, so existing pick lists stay unchanged.
+   */
+  pack_control: PackControlConfigSchema.extend({
+    updated_at: FirestoreTimestamp.optional(),
+    updated_by_uid: z.string().nullable().optional(),
+  }).optional(),
   /**
    * Custom-app credentials entered at onboarding. Used for OAuth, token
    * refresh and webhook HMAC until a shared public app exists.

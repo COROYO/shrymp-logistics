@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/server/firestore/admin";
+import type { PackControlConfig } from "@/lib/pack-control";
 import {
   Collections,
   ShopSchema,
@@ -278,6 +279,24 @@ export async function updateShopTestMode(
       test_mode: patch.test_mode,
       lager_updated_by_uid: patch.updated_by_uid,
       lager_updated_at: FieldValue.serverTimestamp(),
+      updated_at: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+}
+
+export async function updateShopPackControl(
+  shopId: string,
+  config: PackControlConfig,
+  updatedByUid: string | null,
+): Promise<void> {
+  await shopRef(shopId).set(
+    {
+      pack_control: {
+        ...config,
+        updated_by_uid: updatedByUid,
+        updated_at: FieldValue.serverTimestamp(),
+      },
       updated_at: FieldValue.serverTimestamp(),
     },
     { merge: true },

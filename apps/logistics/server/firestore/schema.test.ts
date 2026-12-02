@@ -140,9 +140,26 @@ describe("Firestore Zod schemas", () => {
     expect(shop.slip_branding?.sku_size_pt).toBe(9);
     expect(shop.slip_branding?.qr_url).toBe("");
     expect(shop.slip_branding?.print_pick_list).toBe(false);
+    expect(shop.pack_control).toBeUndefined();
     expect(
       SlipBrandingSchema.parse({ ...legacy, contact_email: "" }).contact_email,
     ).toBe("");
+  });
+
+  it("a partial pack control keeps its switch and fills the other defaults", () => {
+    const shop = ShopSchema.parse({
+      id: SHOP,
+      shop_domain: SHOP,
+      created_at: new Date(),
+      updated_at: new Date(),
+      pack_control: { enabled: true },
+    });
+    expect(shop.pack_control?.enabled).toBe(true);
+    expect(shop.pack_control?.large_order_cents).toBe(30_000);
+    expect(shop.pack_control?.ampel_orange_from).toBe(1);
+    expect(shop.pack_control?.ampel_red_from).toBe(2);
+    expect(shop.pack_control?.header.show_address).toBe(true);
+    expect(shop.pack_control?.new_customer_four_eyes).toBe(true);
   });
 
   it("Collections constant names match strings used elsewhere", () => {

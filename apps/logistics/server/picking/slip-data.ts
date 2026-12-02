@@ -20,6 +20,8 @@ import { orderAssignmentCoversLineItemsAnyState } from "./assignment-coverage";
 import { releaseUnshippableBatchAssignments } from "./release-invalid-assignments";
 import { loadLagerConfig } from "@/server/lager/config";
 import { loadSlipBranding, type SlipBrandingConfig } from "@/server/slip/branding";
+import { loadPackControlSlip } from "@/server/pack-control/load";
+import type { PackControlSlip } from "@/lib/pack-control";
 import { assertShopAccessibleForPage } from "@/lib/auth/tenant-page";
 import { runWithTenantAsync } from "@/server/tenant/context";
 import {
@@ -78,6 +80,8 @@ export type SlipData = {
   imageByVariant: Map<string, string | null>;
   /** QR image URL, present when the shop set one. */
   qrDataUrl: string | null;
+  /** Pick-list traffic light. Null until Packkontrolle has been saved. */
+  packControl: PackControlSlip | null;
 };
 
 /** Shopify's placeholder title for products without real variants. */
@@ -272,6 +276,8 @@ export async function loadSlipData(
     ? await loadSlipImages(variantById)
     : new Map<string, string | null>();
 
+  const packControl = await loadPackControlSlip(order, branding.print_pick_list);
+
   // Assign (or reuse) Lieferschein-Nr. AFTER reading the order so we have
   // the freshest doc. The helper is itself transactional — if the order
   // already has a number the existing one comes back, otherwise a new one
@@ -299,6 +305,7 @@ export async function loadSlipData(
     binByVariant,
     imageByVariant,
     qrDataUrl,
+    packControl,
   };
 }
 
@@ -365,6 +372,7 @@ export function toSlipViewData(data: SlipData): SlipViewData {
     branding: data.branding,
     batchesEnabled: data.batchesEnabled,
     qrDataUrl: data.qrDataUrl,
+    packControl: data.packControl,
   };
 }
 

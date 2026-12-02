@@ -40,6 +40,7 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
     label: "Dokumente",
     items: [
       { href: "/admin/settings/lieferschein", label: "Lieferschein" },
+      { href: "/admin/settings/packkontrolle", label: "Packkontrolle" },
     ],
   },
 ];

@@ -99,7 +99,8 @@ export function SlipBrandingForm({
         <p className="text-xs text-brand-navy/60">
           Zusätzlich zum Lieferschein eine eigene Seite fürs Lager: Briefkopf,
           Kundennummer, Belegdaten und Positionen mit Ankreuzfeld. Ohne
-          Lieferadresse, Abschluss und Footer.
+          Lieferadresse, Abschluss und Footer. Ampel, Unterschriften und der
+          Briefkopf dieser Seite stehen unter Packkontrolle.
         </p>
         <label className="flex items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-brand-navy">
           <input

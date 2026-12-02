@@ -1,3 +1,4 @@
+import type { PackControlSlip } from "@/lib/pack-control";
 import type { OrderLineItem, ShippingAddress } from "@/server/firestore/schema";
 import type { SlipBrandingConfig } from "@/lib/slip/defaults";
 
@@ -40,4 +41,9 @@ export type SlipViewData = {
   branding: SlipBrandingConfig;
   batchesEnabled: boolean;
   qrDataUrl: string | null;
+  /**
+   * Pick-list traffic light and letterhead overrides.
+   * Null until the shop saves Packkontrolle.
+   */
+  packControl: PackControlSlip | null;
 };
