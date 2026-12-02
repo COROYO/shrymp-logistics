@@ -62,20 +62,35 @@ describe("evaluatePackControl", () => {
     });
   });
 
-  it("asks for four eyes on a first order and names the new customer", () => {
+  it("stays quiet for a new customer when the ampel is green and the order is small", () => {
     const result = evaluatePackControl(
       {
         priorOrderCount: 0,
         replacementCount: 0,
-        currentTotalCents: 4_990,
+        currentTotalCents: 24_900,
         currency: "EUR",
       },
       config,
     );
     expect(result.ampel).toBe("green");
     expect(result.orderValueHint).toBeNull();
+    expect(result.banner).toBeNull();
+  });
+
+  it("names a new customer when four eyes already applies", () => {
+    const result = evaluatePackControl(
+      {
+        priorOrderCount: 0,
+        replacementCount: 0,
+        currentTotalCents: 48_790,
+        currency: "EUR",
+      },
+      config,
+    );
     expect(result.banner?.tone).toBe("four_eyes");
-    expect(result.banner?.detail).toBe("Neukunde / erhöhte Aufmerksamkeit.");
+    expect(result.banner?.detail).toBe(
+      "Neukunde / Große Bestellung (> 300 EUR) / erhöhte Aufmerksamkeit.",
+    );
   });
 
   it("asks the packer to recheck on orange when four eyes does not apply", () => {

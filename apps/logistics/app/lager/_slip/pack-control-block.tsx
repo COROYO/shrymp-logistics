@@ -85,17 +85,23 @@ export function PackControlSignOff({
 const FOUR_EYES_FACE = {
   required: { color: "#D0121A", value: "Erforderlich" },
   recheck: { color: "#E07A00", value: "Kontrolle" },
-  clear: { color: "#16803C", value: "Keine" },
 } as const;
 
 function fourEyesFace(assessment: PackAssessment) {
   if (assessment.banner?.tone === "four_eyes") return FOUR_EYES_FACE.required;
   if (assessment.banner?.tone === "recheck") return FOUR_EYES_FACE.recheck;
-  return FOUR_EYES_FACE.clear;
+  return null;
 }
 
 function FourEyesCard({ assessment }: { assessment: PackAssessment }) {
   const face = fourEyesFace(assessment);
+  if (!face) {
+    return (
+      <Card label="Vier Augen">
+        <div className="text-[13pt] font-bold leading-tight text-zinc-900">Keine</div>
+      </Card>
+    );
+  }
   return (
     <div className="px-3 py-2.5" style={{ backgroundColor: face.color, color: "#fff" }}>
       <div className="text-[8pt] font-semibold uppercase tracking-[0.12em] text-white/80">

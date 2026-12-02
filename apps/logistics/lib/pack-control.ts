@@ -6,7 +6,9 @@ import { z } from "zod";
  * A 0 € order stands in for a complaint / replacement shipment
  * ("Nachlieferung"). The traffic light counts those orders for the customer.
  * Four-eyes is a second person; orange alone means the packer rechecks.
- * New customers are anyone with no earlier non-cancelled order.
+ * A new customer (no earlier non-cancelled order) is named on that warning.
+ * It does not color the slip on its own: green ampel and an order under the
+ * large-order threshold stay a plain gray box.
  */
 
 export const PICK_HEADER_FLAG_KEYS = [
@@ -29,7 +31,7 @@ export type PickHeaderFlags = Record<PickHeaderFlag, boolean>;
 
 export const DEFAULT_PACK_FOOTER = [
   "Ampel: Grün = 0 / Orange = 1 / Rot = ab 2 fehlerbedingten Nachlieferungen.",
-  "Vier Augen: Neukunde, Rot oder über 300 EUR. Orange: erneute Kontrolle durch den Packer.",
+  "Vier Augen: Rot oder über 300 EUR. Orange: erneute Kontrolle durch den Packer.",
   "Intern archivieren.",
 ].join("\n");
 
@@ -360,7 +362,6 @@ export function evaluatePackControl(
   const cents = history.currentTotalCents;
   const isLarge = cents != null && cents >= config.large_order_cents;
   const fourEyes =
-    (isNew && config.new_customer_four_eyes) ||
     (ampel === "red" && config.red_four_eyes) ||
     (isLarge && config.large_order_four_eyes);
 
