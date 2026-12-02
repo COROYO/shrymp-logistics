@@ -186,6 +186,7 @@ export async function loadProductEditorPayload(
       position: v.position ?? 0,
       on_hand: onHandByVariantId.get(v.id) ?? v.on_hand_total ?? 0,
       inventory_tracked: v.inventory_tracked ?? true,
+      requires_shipping: v.requires_shipping !== false,
       inventory_policy: v.inventory_policy ?? "DENY",
       unit_cost_cents: v.unit_cost_cents ?? null,
     };
@@ -446,6 +447,8 @@ export async function saveProductEditor(input: {
       option3: v.option3,
       position: v.position,
       inventory_tracked: editorV?.inventory_tracked ?? prior?.inventory_tracked ?? true,
+      requires_shipping:
+        editorV?.requires_shipping ?? prior?.requires_shipping ?? true,
       inventory_policy: editorV?.inventory_policy ?? prior?.inventory_policy ?? "DENY",
       unit_cost_cents: editorV?.unit_cost_cents ?? prior?.unit_cost_cents ?? null,
       updated_at: FieldValue.serverTimestamp(),

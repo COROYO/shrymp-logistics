@@ -67,6 +67,7 @@ export type ShopifyLineItemPayload = {
   title: string;
   quantity: number;
   sku?: string | null;
+  requires_shipping?: boolean | null;
 };
 
 function parseTags(tags: string | string[]): string[] {
@@ -119,6 +120,7 @@ export type ShopifyGqlLineItemNode = {
   title: string;
   quantity: number;
   sku: string | null;
+  requiresShipping?: boolean | null;
   variant: { id: string } | null;
   lineItemGroup: {
     id: string;
@@ -153,6 +155,7 @@ export function orderLineItemsFromGql(
         title,
         sku: li.sku ?? null,
         custom: true,
+        requires_shipping: li.requiresShipping !== false,
       });
       continue;
     }
@@ -165,6 +168,7 @@ export function orderLineItemsFromGql(
       qty: li.quantity,
       title,
       sku: li.sku ?? null,
+      requires_shipping: li.requiresShipping !== false,
     };
     if (g) {
       item.bundle = {
@@ -196,6 +200,7 @@ function mapLineItems(items: ShopifyLineItemPayload[]): OrderLineItem[] {
         title,
         sku: li.sku ?? null,
         custom: true,
+        requires_shipping: li.requires_shipping !== false,
       });
       continue;
     }
@@ -206,6 +211,7 @@ function mapLineItems(items: ShopifyLineItemPayload[]): OrderLineItem[] {
       qty: li.quantity,
       title,
       sku: li.sku ?? null,
+      requires_shipping: li.requires_shipping !== false,
     });
   }
   return out;

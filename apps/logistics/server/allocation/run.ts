@@ -18,7 +18,11 @@ import {
 } from "./status-guard";
 import type { AllocationInput, OrderInput, VariantAvail, Decision } from "./types";
 import { hasPriorityTag } from "./types";
-import { isDisplayOnlyOrder, stockLineItems } from "@/lib/orders/stock-line-items";
+import {
+  isDisplayOnlyOrder,
+  resolveLineItemShipping,
+  stockLineItems,
+} from "@/lib/orders/stock-line-items";
 import { processOutbox, processOutboxByIds } from "@/server/shopify/outbox";
 import { enqueueAllocationRun } from "./enqueue";
 import { log } from "@/lib/logger";
@@ -135,6 +139,14 @@ export async function runAllocationInFirestore(
       }
     }
 
+    const recomputeVariantIds = new Set<string>();
+    for (const o of ordersRaw) {
+      for (const li of stockLineItems(o.line_items)) {
+        recomputeVariantIds.add(li.variant_id);
+      }
+    }
+    const shippingStamped = new Set<string>();
+
     const variantIds = Array.from(
       new Set(
         ordersRaw.flatMap((o) =>
@@ -170,13 +182,27 @@ export async function runAllocationInFirestore(
         preAssignedOrderIds = new Set();
       }
 
+      const shippingByVariant = new Map<string, boolean>();
       for (const snap of variantSnaps) {
         if (!snap.exists) continue; // missing → allocate() reports UNKNOWN_VARIANT
+        const v = snap.data() as Variant;
+        shippingByVariant.set(snap.id, v.requires_shipping !== false);
         const remaining = remainingByVariant.get(snap.id) ?? 0;
         // Batch mode: unassigned assignable Chargen minus PICKING lock.
         // Variant mode: on_hand − reserved minus PICKING lock.
         const available = remaining - (lockedByVariant.get(snap.id) ?? 0);
         variants.push({ variantId: snap.id, available });
+      }
+      // Digital variants must not compete for stock. Stamp the flag onto the
+      // in-memory order so SHIP/STOP and the reservation delta ignore them.
+      // oldSetReserved was counted before this, so a variant that drops out
+      // releases the quantity the previous run had reserved.
+      for (const o of ordersRaw) {
+        const next = resolveLineItemShipping(o.line_items, shippingByVariant);
+        if (next !== o.line_items) {
+          o.line_items = next;
+          shippingStamped.add(o.id);
+        }
       }
     }
 
@@ -243,6 +269,8 @@ export async function runAllocationInFirestore(
       recomputeMode,
       batchesEnabled,
       lagerCfg.shopify_writeback_tags,
+      shippingStamped,
+      recomputeVariantIds,
     );
 
     // Fire SHIP/STOP automation for status transitions (best-effort).
@@ -355,6 +383,8 @@ async function commitDecisions(
   recomputeMode: "delta" | "full",
   batchesEnabled: boolean,
   writebackTags: boolean,
+  shippingStamped: ReadonlySet<string>,
+  recomputeVariantIds: Set<string>,
 ): Promise<string[]> {
   const db = adminDb();
   const decisionByOrderId = new Map(decisions.map((d) => [d.orderId, d]));
@@ -433,6 +463,7 @@ async function commitDecisions(
               : FieldValue.delete(),
           allocation_run_id: runId,
           updated_at: FieldValue.serverTimestamp(),
+          ...(shippingStamped.has(o.id) ? { line_items: o.line_items } : {}),
         },
         { lastUpdateTime: snap.updateTime },
       )
@@ -470,14 +501,7 @@ async function commitDecisions(
     // Self-healing path (RECONCILE/MANUAL): flush writes first, then recompute
     // reserved_total from authoritative order state.
     await bulk.close();
-    await recomputeReservedTotals(
-      shopId,
-      new Set(
-        ordersRaw.flatMap((o) =>
-          stockLineItems(o.line_items).map((li) => li.variant_id),
-        ),
-      ),
-    );
+    await recomputeReservedTotals(shopId, recomputeVariantIds);
   } else {
     // Hot path: apply the in-memory delta = (now reserved by set) − (was
     // reserved by set). on_hand is untouched, so available moves opposite.

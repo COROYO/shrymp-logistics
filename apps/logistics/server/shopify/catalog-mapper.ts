@@ -135,6 +135,7 @@ export function mapShopifyVariantCatalogFields(
         : null,
       position: ctx.position,
       inventory_tracked: v.inventoryItem?.tracked ?? true,
+      requires_shipping: v.inventoryItem?.requiresShipping !== false,
       inventory_policy: v.inventoryPolicy ?? "DENY",
       unit_cost_cents: parsePriceToCents(v.inventoryItem?.unitCost?.amount ?? null),
       updated_at: FieldValue.serverTimestamp(),
@@ -187,6 +188,7 @@ export function mapShopifyProductToEditorInput(
         position: index,
         on_hand: Math.max(0, v.inventoryQuantity ?? 0),
         inventory_tracked: v.inventoryItem?.tracked ?? true,
+        requires_shipping: v.inventoryItem?.requiresShipping !== false,
         inventory_policy: v.inventoryPolicy ?? "DENY",
         unit_cost_cents: parsePriceToCents(v.inventoryItem?.unitCost?.amount ?? null),
       };

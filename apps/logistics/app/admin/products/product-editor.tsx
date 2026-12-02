@@ -368,6 +368,11 @@ export function ProductEditor({
                         </td>
                       ))}
                       <td className="px-2 py-2">
+                        {variant.requires_shipping === false ? (
+                          <p className="mb-1 text-xs text-brand-navy/70">
+                            {t("digital")}
+                          </p>
+                        ) : null}
                         <input
                           value={variant.title}
                           onChange={(e) => {

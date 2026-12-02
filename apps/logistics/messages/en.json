@@ -371,6 +371,7 @@
       "charge": "Batch",
       "noCharge": "No batch assigned",
       "custom": "Custom item",
+      "digital": "Digital product — access by email",
       "qtyUnit": "pcs",
       "printPicklist": "Print picklist",
       "printSlip": "Packing slip"
@@ -655,6 +656,7 @@
       "components": "components",
       "mergedFrom": "Merged from {count} positions: {ids}",
       "customItem": "Custom item",
+      "digitalItem": "Digital product — access by email",
       "imageMissing": {
         "noVariant": "Variant not in Firestore — run product sync",
         "noProduct": "Product not in Firestore — run product sync",
@@ -716,6 +718,7 @@
       "variant": "Variant",
       "none": "— none —",
       "custom": "Custom item",
+      "digital": "Digital product — access by email",
       "consumed": "✓ consumed {when}",
       "reserved": "reserved"
     },
@@ -873,6 +876,7 @@
     },
     "panel": {
       "skuLabel": "SKU",
+      "digital": "Digital product — access by email",
       "onHandShort": "On Hand",
       "reservedShort": "Reserv.",
       "availShort": "Avail.",
@@ -1173,6 +1177,7 @@
     "variantUnitCost": "Unit cost (EUR)",
     "variantInventoryTracked": "Track inventory",
     "variantInventoryTrackedHint": "Track stock in Shopify",
+    "digital": "Digital product — access by email",
     "variantContinueSelling": "Continue selling at 0",
     "variantContinueSellingHint": "Allow sales when out of stock",
     "addVariant": "+ Add variant",

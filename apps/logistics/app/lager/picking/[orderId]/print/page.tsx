@@ -11,6 +11,7 @@ import { PrintTrigger } from "./print-trigger";
 import { assertShopAccessibleForPage } from "@/lib/auth/tenant-page";
 import { isBatchesEnabled, loadLagerConfig } from "@/server/lager/config";
 import { orderHasPriorityTag, effectiveOrderTags } from "@/lib/lager/priority-tags";
+import { withDigitalLineItems } from "@/server/orders/digital-line-items";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ type MergedLine = {
   sku: string | null;
   qty: number;
   custom: boolean;
+  digital: boolean;
   allocs: { chargeNumber: string; expiryDateIso: string | null; qty: number }[];
 };
 
@@ -43,7 +45,8 @@ function mergeLines(
   const order: string[] = [];
   for (const li of lineItems) {
     const custom = li.custom === true || !li.variant_id;
-    const key = `${custom ? "c" : "s"} ${li.title} ${li.sku ?? ""}`;
+    const digital = li.requires_shipping === false;
+    const key = `${custom ? "c" : "s"} ${digital ? "d" : "p"} ${li.title} ${li.sku ?? ""}`;
     let g = groups.get(key);
     if (!g) {
       g = {
@@ -52,6 +55,7 @@ function mergeLines(
         sku: li.sku ?? null,
         qty: 0,
         custom,
+        digital,
         allocs: [],
       };
       groups.set(key, g);
@@ -157,9 +161,10 @@ async function load(orderId: string) {
     loadLagerConfig(order.shop_id ?? undefined),
   ]);
 
+  const lineItems = await withDigitalLineItems(order.line_items);
   return {
     order,
-    mergedLines: mergeLines(order.line_items, allocsByLi),
+    mergedLines: mergeLines(lineItems, allocsByLi),
     batchesEnabled,
     priorityTags: lagerCfg.priority_tags,
   };
@@ -288,7 +293,15 @@ export default async function PrintPicklist({
                   <div className="font-semibold text-brand-navy">
                     {li.title}
                   </div>
-                  {li.custom ? (
+                  {li.digital ? (
+                    <div className="mt-1 flex items-center gap-2 text-xs text-brand-navy">
+                      <span
+                        className="inline-block h-4 w-4 shrink-0 border-2 border-brand-navy"
+                        aria-hidden
+                      />
+                      <span>{t("digital")}</span>
+                    </div>
+                  ) : li.custom ? (
                     <div className="text-xs text-brand-navy/55">{t("custom")}</div>
                   ) : null}
                 </td>
@@ -301,7 +314,7 @@ export default async function PrintPicklist({
                 {batchesEnabled ? (
                   <td className="px-3 py-3 pr-4">
                     {allocs.length === 0 ? (
-                      li.custom ? (
+                      li.custom || li.digital ? (
                         <span className="text-xs text-brand-navy/40">—</span>
                       ) : (
                         <span className="text-xs italic text-brand-burgundy">

@@ -38,6 +38,7 @@ const ORDER_LINE_ITEMS_QUERY = /* GraphQL */ `
           title
           sku
           quantity
+          requiresShipping
           variant {
             id
           }

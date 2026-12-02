@@ -42,6 +42,8 @@ export type VariantRow = {
   onHand: number;
   reserved: number;
   available: number;
+  /** False when Shopify marks the variant as not requiring shipping. */
+  requiresShipping?: boolean;
   locationStock: Array<{
     locationId: string;
     locationName: string;

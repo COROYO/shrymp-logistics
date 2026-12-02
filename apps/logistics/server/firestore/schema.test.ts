@@ -40,6 +40,7 @@ describe("Firestore Zod schemas", () => {
     expect(v.reserved_total).toBe(0);
     expect(v.available).toBe(0);
     expect(v.sku).toBe(null);
+    expect(v.requires_shipping).toBe(true);
   });
 
   it("BatchSchema rejects negative remaining_qty", () => {

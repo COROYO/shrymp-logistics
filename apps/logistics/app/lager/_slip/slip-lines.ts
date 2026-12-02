@@ -28,6 +28,8 @@ export type MergedSlipLine = {
   qty: number;
   /** Shopify custom item: no catalog product, no Charge. */
   custom: boolean;
+  /** Digital product: no shipment, access by email. */
+  digital: boolean;
   allocs: { chargeNumber: string; qty: number }[];
 };
 
@@ -85,7 +87,8 @@ export function buildSlipSections(
       sectionOrder.push(sectionKey);
     }
 
-    const lineKey = `${li.title}\u0001${li.sku ?? ""}`;
+    const digital = li.requires_shipping === false;
+    const lineKey = `${li.title}\u0001${li.sku ?? ""}\u0001${digital ? "d" : ""}`;
     let g = section.lines.get(lineKey);
     if (!g) {
       g = {
@@ -101,6 +104,7 @@ export function buildSlipSections(
           : null,
         qty: 0,
         custom: li.custom === true || !li.variant_id,
+        digital,
         allocs: [],
       };
       section.lines.set(lineKey, g);

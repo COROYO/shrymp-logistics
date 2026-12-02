@@ -62,6 +62,7 @@ export async function loadPickScanItems(
   const byVariant = new Map<string, PickScanItem>();
   for (const li of stockLineItems(order.line_items)) {
     const v = variantById.get(li.variant_id);
+    if (v?.requires_shipping === false) continue;
     const p = v ? productById.get(v.product_id) : undefined;
     const bin = bins.get(li.variant_id);
     const existing = byVariant.get(li.variant_id);

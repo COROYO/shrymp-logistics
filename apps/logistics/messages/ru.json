@@ -371,6 +371,7 @@
       "charge": "Партия",
       "noCharge": "Партия не назначена",
       "custom": "Произвольный товар",
+      "digital": "Цифровой товар — доступ по эл. почте",
       "qtyUnit": "шт",
       "printPicklist": "Печать листа сборки",
       "printSlip": "Накладная"
@@ -655,6 +656,7 @@
       "components": "компонентов",
       "mergedFrom": "Объединено из {count} позиций: {ids}",
       "customItem": "Произвольный товар",
+      "digitalItem": "Цифровой товар — доступ по эл. почте",
       "imageMissing": {
         "noVariant": "Вариант не в Firestore — запустите синхронизацию товаров",
         "noProduct": "Товар не в Firestore — запустите синхронизацию товаров",
@@ -716,6 +718,7 @@
       "variant": "Вариант",
       "none": "— нет —",
       "custom": "Произвольный товар",
+      "digital": "Цифровой товар — доступ по эл. почте",
       "consumed": "✓ потреблено {when}",
       "reserved": "зарезервировано"
     },
@@ -873,6 +876,7 @@
     },
     "panel": {
       "skuLabel": "SKU",
+      "digital": "Цифровой товар — доступ по эл. почте",
       "onHandShort": "На скл.",
       "reservedShort": "Резерв",
       "availShort": "Дост.",
@@ -1173,6 +1177,7 @@
     "variantUnitCost": "Себестоимость (EUR)",
     "variantInventoryTracked": "Учёт остатков",
     "variantInventoryTrackedHint": "Отслеживать остаток в Shopify",
+    "digital": "Цифровой товар — доступ по эл. почте",
     "variantContinueSelling": "Продажа при нуле",
     "variantContinueSellingHint": "Разрешить продажу при отсутствии на складе",
     "addVariant": "+ Вариант",

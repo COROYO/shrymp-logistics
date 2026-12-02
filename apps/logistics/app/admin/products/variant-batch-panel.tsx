@@ -133,6 +133,9 @@ export function VariantBatchPanel({
           <div className="text-sm font-medium text-brand-navy">
             {variant.title}
           </div>
+          {variant.requiresShipping === false ? (
+            <div className="text-xs text-brand-navy/70">{t("digital")}</div>
+          ) : null}
           <div className="text-xs text-brand-navy/60">
             {variant.sku ? (
               <>

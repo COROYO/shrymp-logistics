@@ -18,7 +18,10 @@ import { PickScanVerifier } from "./pick-scan-verifier";
 import { OrderNoteIcon } from "@/app/_components/order-note-icon";
 import { OrderStatusRow } from "@/app/_components/order-status";
 import { getTranslations } from "next-intl/server";
-import { isStockLineItem, stockLineItems } from "@/lib/orders/stock-line-items";
+import {
+  isCustomLineItem,
+  lineItemIsDigital,
+} from "@/lib/orders/stock-line-items";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +42,7 @@ type LineItemDisplay = {
   variantTitle: string;
   productTitle: string;
   custom: boolean;
+  digital: boolean;
   allocations: AllocationLine[];
 };
 
@@ -53,7 +57,7 @@ function mergeLineItems(items: LineItemDisplay[]): LineItemDisplay[] {
   const order: string[] = [];
 
   for (const li of items) {
-    const key = `${li.custom ? "c" : "s"} ${li.productTitle} ${li.variantTitle} ${li.sku ?? ""}`;
+    const key = `${li.custom ? "c" : "s"} ${li.digital ? "d" : "p"} ${li.productTitle} ${li.variantTitle} ${li.sku ?? ""}`;
     let g = groups.get(key);
     if (!g) {
       g = { ...li, allocations: [] };
@@ -109,18 +113,26 @@ async function loadOrder(orderId: string) {
       .get(),
     Promise.all(
       [
-        ...new Set(stockLineItems(order.line_items).map((li) => li.variant_id)),
+        ...new Set(
+        order.line_items
+          .map((li) => li.variant_id)
+          .filter((id): id is string => typeof id === "string" && id.length > 0),
+      ),
       ].map((vid) => db.collection(Collections.Variants).doc(vid).get()),
     ),
   ]);
 
-  const variantById = new Map<string, { title: string; product_id: string }>();
+  const variantById = new Map<
+    string,
+    { title: string; product_id: string; requires_shipping: boolean }
+  >();
   for (const v of variantSnaps) {
     if (!v.exists) continue;
     const d = v.data() ?? {};
     variantById.set(v.id, {
       title: (d.title as string | undefined) ?? "—",
       product_id: (d.product_id as string | undefined) ?? "",
+      requires_shipping: d.requires_shipping !== false,
     });
   }
   const productIds = Array.from(
@@ -190,8 +202,9 @@ async function loadOrder(orderId: string) {
   }
 
   const rawLineItems: LineItemDisplay[] = order.line_items.map((li) => {
-    const custom = !isStockLineItem(li);
+    const custom = isCustomLineItem(li);
     const v = li.variant_id ? variantById.get(li.variant_id) : undefined;
+    const digital = lineItemIsDigital(li, v?.requires_shipping);
     const catalogTitle = v?.product_id
       ? productById.get(v.product_id)
       : undefined;
@@ -205,6 +218,7 @@ async function loadOrder(orderId: string) {
         v?.title && v.title !== "Default Title" ? v.title : "",
       productTitle: catalogTitle || li.title,
       custom,
+      digital,
       allocations: allocsByLineItem.get(li.id) ?? [],
     };
   });
@@ -351,7 +365,11 @@ export default async function PickingDetailPage({
                     <div className="font-medium text-brand-navy">
                       {li.productTitle}
                     </div>
-                    {li.custom ? (
+                    {li.digital ? (
+                      <div className="text-xs text-brand-navy/70">
+                        {t("items.digital")}
+                      </div>
+                    ) : li.custom ? (
                       <div className="text-xs text-brand-navy/60">
                         {t("items.custom")}
                       </div>
@@ -380,7 +398,7 @@ export default async function PickingDetailPage({
                   </td>
                   {batchesEnabled ? (
                     <td>
-                      {li.custom ? (
+                      {li.custom || li.digital ? (
                         <span className="text-xs text-brand-navy/45">—</span>
                       ) : li.allocations.length === 0 ? (
                         <span className="chip chip-amber">

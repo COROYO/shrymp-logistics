@@ -371,6 +371,7 @@
       "charge": "Parti",
       "noCharge": "Parti atanmadı",
       "custom": "Özel ürün",
+      "digital": "Dijital ürün — erişim e-posta ile",
       "qtyUnit": "adet",
       "printPicklist": "Toplama listesini yazdır",
       "printSlip": "İrsaliye"
@@ -655,6 +656,7 @@
       "components": "bileşenler",
       "mergedFrom": "{count} kalemden birleştirildi: {ids}",
       "customItem": "Özel ürün",
+      "digitalItem": "Dijital ürün — erişim e-posta ile",
       "imageMissing": {
         "noVariant": "Varyant Firestore’da yok — ürün senkronunu çalıştırın",
         "noProduct": "Ürün Firestore’da yok — ürün senkronunu çalıştırın",
@@ -716,6 +718,7 @@
       "variant": "Varyant",
       "none": "— yok —",
       "custom": "Özel ürün",
+      "digital": "Dijital ürün — erişim e-posta ile",
       "consumed": "✓ tüketildi {when}",
       "reserved": "rezerve"
     },
@@ -873,6 +876,7 @@
     },
     "panel": {
       "skuLabel": "SKU",
+      "digital": "Dijital ürün — erişim e-posta ile",
       "onHandShort": "Eldeki",
       "reservedShort": "Rez.",
       "availShort": "Kul.",
@@ -1173,6 +1177,7 @@
     "variantUnitCost": "Birim maliyet (EUR)",
     "variantInventoryTracked": "Stoku takip et",
     "variantInventoryTrackedHint": "Stoku Shopify’da takip et",
+    "digital": "Dijital ürün — erişim e-posta ile",
     "variantContinueSelling": "0’da satmaya devam",
     "variantContinueSellingHint": "Stok bittiğinde satışa izin ver",
     "addVariant": "+ Varyant ekle",

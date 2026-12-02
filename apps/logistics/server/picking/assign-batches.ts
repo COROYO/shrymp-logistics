@@ -6,7 +6,9 @@ import {
   type Allocation,
   type Batch,
   type Order,
+  type Variant,
 } from "@/server/firestore/schema";
+import { resolveLineItemShipping, stockLineItems } from "@/lib/orders/stock-line-items";
 import { log } from "@/lib/logger";
 import { loadLagerConfig } from "@/server/lager/config";
 import { getTenantShopIdFromContext } from "@/server/tenant/context";
@@ -18,8 +20,6 @@ import {
 import { releaseUnshippableBatchAssignments } from "./release-invalid-assignments";
 import { orderAssignmentCoversLineItems } from "./assignment-coverage";
 import { orderHasActiveConsumption } from "./consume-guard";
-import { stockLineItems } from "@/lib/orders/stock-line-items";
-
 export { orderAssignmentCoversLineItems } from "./assignment-coverage";
 
 async function loadLagerConfigForOrder(orderId: string) {
@@ -94,12 +94,46 @@ export async function assignBatchesForOrder(orderId: string): Promise<boolean> {
       .map((d) => ({ ref: d.ref, data: d.data() as Allocation }))
       .filter((a) => !a.data.consumed_at);
 
-    // Custom items (no Shopify variant) are printed, never pinned to a Charge.
-    const stockItems = stockLineItems(order.line_items ?? []);
+    // Custom items and digital products are printed, never pinned to a Charge.
+    // Resolve the catalog flag inside the transaction so orders synced before
+    // we stored requires_shipping don't demand a Charge.
+    const lineItems = order.line_items ?? [];
+    const unresolvedIds = [
+      ...new Set(
+        lineItems
+          .filter(
+            (li) => li.variant_id && typeof li.requires_shipping !== "boolean",
+          )
+          .map((li) => li.variant_id as string),
+      ),
+    ];
+    const shippingByVariant = new Map<string, boolean>();
+    if (unresolvedIds.length > 0) {
+      const variantSnaps = await Promise.all(
+        unresolvedIds.map((id) =>
+          tx.get(db.collection(Collections.Variants).doc(id)),
+        ),
+      );
+      for (const snap of variantSnaps) {
+        if (!snap.exists) continue;
+        shippingByVariant.set(
+          snap.id,
+          (snap.data() as Variant).requires_shipping !== false,
+        );
+      }
+    }
+    const stamped = resolveLineItemShipping(lineItems, shippingByVariant);
+    const stockItems = stockLineItems(stamped);
+    const persistStamp = () => {
+      if (stamped !== lineItems) {
+        tx.update(orderRef, { line_items: stamped });
+      }
+    };
     if (stockItems.length === 0) {
       if (myOpen.length > 0) {
         await releaseOpenAssignments(tx, db, myOpen, referenceDate);
       }
+      persistStamp();
       return true;
     }
 
@@ -126,7 +160,10 @@ export async function assignBatchesForOrder(orderId: string): Promise<boolean> {
           referenceDate,
         );
       });
-      if (stillShippable) return true;
+      if (stillShippable) {
+        persistStamp();
+        return true;
+      }
     }
 
     // Drop stale / partial assignments so the pool sees restored remaining_qty.
@@ -276,6 +313,7 @@ export async function assignBatchesForOrder(orderId: string): Promise<boolean> {
       picks: picks.length,
       replaced: myOpen.length,
     });
+    persistStamp();
     return true;
   });
 }

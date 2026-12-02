@@ -21,7 +21,10 @@ import type {
 } from "@/app/admin/orders/orders-table";
 import type { OrdersListFilter } from "@/app/admin/orders/filters";
 import { UNPAID_FINANCIAL_STATUSES } from "@/server/orders/financial-status";
-import { isStockLineItem, stockLineItems } from "@/lib/orders/stock-line-items";
+import {
+  isCustomLineItem,
+  lineItemIsDigital,
+} from "@/lib/orders/stock-line-items";
 import {
   ORDER_LIST_LIMIT,
   ORDER_SEARCH_MATCH_LIMIT,
@@ -59,7 +62,7 @@ function mergeDuplicateLineItems(items: OrderLineItemRow[]): OrderLineItemRow[] 
   const merged: OrderLineItemRow[] = [];
   const idxByKey = new Map<string, number>();
   for (const li of items) {
-    const key = `${li.custom ? "c" : "s"}|${li.bundle?.groupId ?? "_"}|${li.sku ?? "_"}|${li.title}`;
+    const key = `${li.custom ? "c" : "s"}|${li.digital ? "d" : "p"}|${li.bundle?.groupId ?? "_"}|${li.sku ?? "_"}|${li.title}`;
     const existingIdx = idxByKey.get(key);
     if (existingIdx === undefined) {
       idxByKey.set(key, merged.length);
@@ -135,7 +138,9 @@ export async function loadOrderRows(
   const variantIds = Array.from(
     new Set(
       orders.flatMap((o) =>
-        stockLineItems(o.line_items).map((li) => li.variant_id),
+        o.line_items
+          .map((li) => li.variant_id)
+          .filter((id): id is string => typeof id === "string" && id.length > 0),
       ),
     ),
   );
@@ -235,8 +240,9 @@ export async function loadOrderRows(
     const chargesByLine = chargesByOrderLine.get(o.id);
     const itemCount = o.line_items.reduce((sum, li) => sum + li.qty, 0);
     const rawItems: OrderLineItemRow[] = o.line_items.map((li) => {
-      const custom = !isStockLineItem(li);
+      const custom = isCustomLineItem(li);
       const variant = li.variant_id ? variantById.get(li.variant_id) : undefined;
+      const digital = lineItemIsDigital(li, variant?.requires_shipping);
       const product = variant ? productById.get(variant.product_id) : undefined;
       const imageUrl = custom ? null : (product?.image_url ?? null);
       const imageMissingReason = custom
@@ -254,7 +260,7 @@ export async function loadOrderRows(
         : lagerCfg.batches_enabled
           ? (shippableByVariant?.get(variantId) ?? 0)
           : (variant?.on_hand_total ?? 0);
-      const reserved = custom ? 0 : (variant?.reserved_total ?? 0);
+      const reserved = custom || digital ? 0 : (variant?.reserved_total ?? 0);
       return {
         id: li.id,
         title: product?.title ?? li.title,
@@ -265,6 +271,7 @@ export async function loadOrderRows(
         imageMissingReason,
         variantId: li.variant_id,
         custom,
+        digital,
         onHand,
         reserved,
         available: onHand - reserved,

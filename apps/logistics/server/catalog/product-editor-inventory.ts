@@ -277,6 +277,7 @@ export async function loadProductEditorVariantInventory(
         onHand,
         reserved,
         available,
+        requiresShipping: v.requires_shipping !== false,
         locationStock: aggregateLocationStock(
           stockByVariant.get(v.id) ?? [],
           locationNameById,

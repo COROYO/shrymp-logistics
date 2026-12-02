@@ -94,6 +94,7 @@ const ORDER_NODE_FIELDS = /* GraphQL */ `
       title
       quantity
       sku
+      requiresShipping
       variant {
         id
       }
@@ -190,6 +191,7 @@ type GqlLineItem = {
   title: string;
   quantity: number;
   sku: string | null;
+  requiresShipping?: boolean;
   variant: { id: string } | null;
   lineItemGroup: GqlLineItemGroup | null;
 };

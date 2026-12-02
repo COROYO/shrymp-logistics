@@ -273,6 +273,7 @@ export async function loadBatchesProductRows(
               onHand,
               reserved,
               available,
+              requiresShipping: v.requires_shipping !== false,
               locationStock,
               batches,
             };

@@ -134,6 +134,26 @@ describe("mapShopifyOrderToFirestore", () => {
     ]);
     expect(items[1]?.custom).toBe(true);
     expect(items[1]?.variant_id).toBeNull();
+    expect(items[0]?.requires_shipping).toBe(true);
+  });
+
+  it("keeps digital line items out of stock by requiresShipping", () => {
+    const items = orderLineItemsFromGql([
+      {
+        id: "gid://shopify/LineItem/9",
+        title: "Online-Kurs",
+        quantity: 1,
+        sku: "DIGI",
+        requiresShipping: false,
+        variant: { id: "gid://shopify/ProductVariant/9" },
+        lineItemGroup: null,
+      },
+    ]);
+    expect(items[0]).toMatchObject({
+      title: "Online-Kurs",
+      requires_shipping: false,
+      variant_id: "9",
+    });
   });
 
   it("returns null shipping_address when not provided", () => {

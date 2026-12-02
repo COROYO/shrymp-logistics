@@ -371,6 +371,7 @@
       "charge": "Partia",
       "noCharge": "Brak przypisanej partii",
       "custom": "Pozycja niestandardowa",
+      "digital": "Produkt cyfrowy — dostęp e-mailem",
       "qtyUnit": "szt.",
       "printPicklist": "Drukuj listę kompletacji",
       "printSlip": "Specyfikacja wysyłki"
@@ -655,6 +656,7 @@
       "components": "komponenty",
       "mergedFrom": "Scalono z {count} pozycji: {ids}",
       "customItem": "Pozycja niestandardowa",
+      "digitalItem": "Produkt cyfrowy — dostęp e-mailem",
       "imageMissing": {
         "noVariant": "Wariant nie jest w Firestore — uruchom synchronizację produktów",
         "noProduct": "Produkt nie jest w Firestore — uruchom synchronizację produktów",
@@ -716,6 +718,7 @@
       "variant": "Wariant",
       "none": "— brak —",
       "custom": "Pozycja niestandardowa",
+      "digital": "Produkt cyfrowy — dostęp e-mailem",
       "consumed": "✓ zużyto {when}",
       "reserved": "zarezerwowane"
     },
@@ -873,6 +876,7 @@
     },
     "panel": {
       "skuLabel": "SKU",
+      "digital": "Produkt cyfrowy — dostęp e-mailem",
       "onHandShort": "Na st.",
       "reservedShort": "Rezerw.",
       "availShort": "Dost.",
@@ -1173,6 +1177,7 @@
     "variantUnitCost": "Koszt jednostkowy (EUR)",
     "variantInventoryTracked": "Śledź stan",
     "variantInventoryTrackedHint": "Śledź stan w Shopify",
+    "digital": "Produkt cyfrowy — dostęp e-mailem",
     "variantContinueSelling": "Sprzedawaj przy 0",
     "variantContinueSellingHint": "Zezwól na sprzedaż przy braku stanu",
     "addVariant": "+ Dodaj wariant",

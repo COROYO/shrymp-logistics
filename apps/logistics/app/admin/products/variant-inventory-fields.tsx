@@ -25,6 +25,11 @@ export function VariantInventoryFields({
 
   return (
     <div className={wrapClass}>
+      {variant.requires_shipping === false ? (
+        <p className="text-sm text-brand-navy sm:col-span-2">
+          {t("digital")}
+        </p>
+      ) : null}
       {stockEditable ? (
         <Field label={t("variantOnHand")}>
           <input

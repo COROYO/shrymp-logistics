@@ -34,6 +34,7 @@ function variantFromDb(doc: Variant): ProductEditorVariant {
     position: doc.position ?? 0,
     on_hand: doc.on_hand_total ?? 0,
     inventory_tracked: doc.inventory_tracked ?? true,
+    requires_shipping: doc.requires_shipping !== false,
     inventory_policy: doc.inventory_policy ?? "DENY",
     unit_cost_cents: doc.unit_cost_cents ?? null,
   };

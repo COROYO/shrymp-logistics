@@ -368,7 +368,9 @@ function SlipDocument({
                         >
                           {line.title}
                         </div>
-                        {line.custom ? (
+                        {line.digital ? (
+                          <DigitalLineNote />
+                        ) : line.custom ? (
                           <div className="mt-0.5 text-[9pt] text-brand-navy/55">
                             {t("custom")}
                           </div>
@@ -585,6 +587,19 @@ function MetaRow({
       >
         {value}
       </span>
+    </div>
+  );
+}
+
+function DigitalLineNote() {
+  const t = useTranslations("packingSlip");
+  return (
+    <div className="mt-1 flex items-center gap-2 text-[9pt] text-brand-navy">
+      <span
+        className="inline-block h-[4.5mm] w-[4.5mm] shrink-0 border-2 border-zinc-800"
+        aria-hidden
+      />
+      <span>{t("digital")}</span>
     </div>
   );
 }

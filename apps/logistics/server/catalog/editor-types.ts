@@ -21,6 +21,8 @@ export const ProductEditorVariantSchema = z.object({
   on_hand: z.number().int().nonnegative().default(0),
   /** Shopify InventoryItem.tracked */
   inventory_tracked: z.boolean().default(true),
+  /** Shopify InventoryItem.requiresShipping. False = digital product. */
+  requires_shipping: z.boolean().optional(),
   /** Shopify ProductVariant.inventoryPolicy */
   inventory_policy: z.enum(["DENY", "CONTINUE"]).default("DENY"),
   /** Shopify InventoryItem.unitCost in smallest currency unit. */

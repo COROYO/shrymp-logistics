@@ -7,6 +7,7 @@ import {
   toEpochMs,
 } from "./batch-assignability";
 import { stockLineItems } from "@/lib/orders/stock-line-items";
+import { withDigitalLineItems } from "@/server/orders/digital-line-items";
 
 export type BatchAssignBlockReason =
   | "BATCH_EXPIRED"
@@ -111,8 +112,9 @@ export async function loadBatchAssignFeasibility(
   referenceDate: Date = new Date(),
 ): Promise<BatchAssignFeasibility> {
   const db = adminDb();
+  const lineItems = await withDigitalLineItems(order.line_items);
   const variantIds = Array.from(
-    new Set(stockLineItems(order.line_items).map((li) => li.variant_id)),
+    new Set(stockLineItems(lineItems).map((li) => li.variant_id)),
   );
   if (variantIds.length === 0) return { assignable: true };
   const batches: Batch[] = [];
@@ -126,7 +128,7 @@ export async function loadBatchAssignFeasibility(
     }
   }
   return evaluateBatchAssignFeasibility(
-    order.line_items,
+    lineItems,
     batches,
     minDaysBeforeExpiry,
     referenceDate,

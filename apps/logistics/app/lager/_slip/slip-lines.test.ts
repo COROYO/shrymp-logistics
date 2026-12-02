@@ -191,6 +191,31 @@ describe("buildSlipSections", () => {
     ]);
   });
 
+  it("marks digital products and does not merge them into a physical row", () => {
+    const items = [
+      li({
+        id: "1",
+        title: "Online-Kurs",
+        sku: "DIGI",
+        qty: 1,
+        requires_shipping: false,
+      }),
+      li({ id: "2", title: "Online-Kurs", sku: "DIGI", qty: 2 }),
+      li({
+        id: "3",
+        title: "Online-Kurs",
+        sku: "DIGI",
+        qty: 1,
+        requires_shipping: false,
+      }),
+    ];
+    const sections = buildSlipSections(items, noAllocs, noTitles, noBins);
+    expect(sections[0]!.lines.map((l) => [l.title, l.qty, l.digital])).toEqual([
+      ["Online-Kurs", 2, true],
+      ["Online-Kurs", 2, false],
+    ]);
+  });
+
   it("prints a custom item that has no Shopify variant", () => {
     const items = [
       li({ id: "1", title: "Keta", qty: 1 }),

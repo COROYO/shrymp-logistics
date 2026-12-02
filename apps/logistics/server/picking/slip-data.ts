@@ -29,7 +29,7 @@ import {
   isBatchExpired,
 } from "./batch-assignability";
 import { log } from "@/lib/logger";
-import { stockLineItems } from "@/lib/orders/stock-line-items";
+import { withDigitalLineItems } from "@/server/orders/digital-line-items";
 import { loadBinsForVariants } from "@/server/warehouse/bins";
 import type {
   SlipAllocLine,
@@ -105,6 +105,7 @@ export async function loadSlipData(
     .get();
   if (!orderSnap.exists) return null;
   const order = orderSnap.data() as Order;
+  order.line_items = await withDigitalLineItems(order.line_items);
   const shopId = order.shop_id;
   // Tenant gate before any assignment/Lieferschein mutation on foreign data.
   await assertShopAccessibleForPage(shopId, `/lager/picking/${orderId}/slip`);
@@ -239,7 +240,11 @@ export async function loadSlipData(
   // Variant titles per line item (for the slip's "Variante" column). Skip
   // Shopify's "Default Title" placeholder — those products have no variant.
   const variantIds = Array.from(
-    new Set(stockLineItems(order.line_items).map((li) => li.variant_id)),
+    new Set(
+      order.line_items
+        .map((li) => li.variant_id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0),
+    ),
   );
   const variantTitleById = new Map<string, string | null>();
   const variantById = new Map<string, Variant>();

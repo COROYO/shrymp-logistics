@@ -14,6 +14,7 @@ import { releaseUnshippableBatchAssignments } from "@/server/picking/release-inv
 import { assertShopAccessibleForPage } from "@/lib/auth/tenant-page";
 import { loadLagerConfig } from "@/server/lager/config";
 import { RefreshOrderButton } from "./refresh-order-button";
+import { withDigitalLineItems } from "@/server/orders/digital-line-items";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ async function load(orderId: string) {
     .get();
   if (!orderSnap.exists) return null;
   const order = orderSnap.data() as Order;
+  order.line_items = await withDigitalLineItems(order.line_items);
   // Tenant gate before any mutation/read of foreign order data.
   await assertShopAccessibleForPage(order.shop_id, `/admin/orders/${orderId}`);
 
@@ -280,7 +282,11 @@ export default async function AdminOrderDetailPage({
                       <div className="font-medium text-brand-navy">
                         {li.title}
                       </div>
-                      {li.custom || !li.variant_id ? (
+                      {li.requires_shipping === false ? (
+                        <div className="text-xs text-brand-navy/70">
+                          {t("table.digital")}
+                        </div>
+                      ) : li.custom || !li.variant_id ? (
                         <div className="text-xs text-brand-navy/60">
                           {t("table.custom")}
                         </div>
@@ -298,7 +304,7 @@ export default async function AdminOrderDetailPage({
                       {li.qty}
                     </td>
                     <td className="space-y-1 text-xs">
-                      {li.custom || !li.variant_id ? (
+                      {li.requires_shipping === false || li.custom || !li.variant_id ? (
                         <span className="text-xs text-brand-navy/45">—</span>
                       ) : liAllocs.length === 0 ? (
                         <span className="chip chip-amber">

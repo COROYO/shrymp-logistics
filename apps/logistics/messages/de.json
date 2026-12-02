@@ -371,6 +371,7 @@
       "charge": "Charge",
       "noCharge": "Keine Charge zugewiesen",
       "custom": "Sonderartikel",
+      "digital": "Digitales Produkt - Zugang per E-Mail",
       "qtyUnit": "Stk",
       "printPicklist": "Picklist drucken",
       "printSlip": "Packing-Slip"
@@ -655,6 +656,7 @@
       "components": "Komponenten",
       "mergedFrom": "Aus {count} Positionen zusammengeführt: {ids}",
       "customItem": "Sonderartikel",
+      "digitalItem": "Digitales Produkt - Zugang per E-Mail",
       "imageMissing": {
         "noVariant": "Variante nicht synchronisiert — bitte Produkte syncen",
         "noProduct": "Produkt nicht synchronisiert — bitte Produkte syncen",
@@ -716,6 +718,7 @@
       "variant": "Variant",
       "none": "— keine —",
       "custom": "Sonderartikel",
+      "digital": "Digitales Produkt - Zugang per E-Mail",
       "consumed": "✓ konsumiert {when}",
       "reserved": "reserviert"
     },
@@ -873,6 +876,7 @@
     },
     "panel": {
       "skuLabel": "SKU",
+      "digital": "Digitales Produkt - Zugang per E-Mail",
       "onHandShort": "On Hand",
       "reservedShort": "Reserv.",
       "availShort": "Avail.",
@@ -1069,6 +1073,7 @@
     "chargeOnly": "Charge",
     "noAllocation": "— keine Zuordnung —",
     "custom": "Sonderartikel",
+    "digital": "Digitales Produkt - Zugang per E-Mail",
     "expiry": "MHD",
     "qtyUnit": "Stk",
     "footerOrderId": "Order-ID:",
@@ -1097,6 +1102,7 @@
     "expiry": "MHD",
     "noCharge": "—",
     "custom": "Sonderartikel",
+    "digital": "Digitales Produkt - Zugang per E-Mail",
     "noteKeep": "Bewahre den Lieferschein bitte mit der Charge und dem MHD auf, falls du Rückfragen zur Lieferung hast.",
     "noteContact": "Bei Fragen erreichst du uns unter <strong>{email}</strong>.",
     "signature": "Vielen Dank und guten Appetit!\nDein IKRiNKA-Team",
@@ -1174,6 +1180,7 @@
     "variantUnitCost": "Einstandspreis (EUR)",
     "variantInventoryTracked": "Bestand verfolgen",
     "variantInventoryTrackedHint": "Lagerbestand in Shopify tracken",
+    "digital": "Digitales Produkt - Zugang per E-Mail",
     "variantContinueSelling": "Weiterverkauf bei 0",
     "variantContinueSellingHint": "Verkauf auch bei ausverkauft erlauben",
     "addVariant": "+ Variante",

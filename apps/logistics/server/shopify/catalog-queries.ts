@@ -77,6 +77,7 @@ const PRODUCT_DETAIL_QUERY = /* GraphQL */ `
             id
             sku
             tracked
+            requiresShipping
             unitCost {
               amount
             }

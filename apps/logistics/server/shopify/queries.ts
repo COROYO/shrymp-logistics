@@ -87,6 +87,7 @@ const PRODUCTS_PAGE_QUERY = /* GraphQL */ `
               id
               sku
               tracked
+              requiresShipping
               unitCost {
                 amount
               }

@@ -24,6 +24,7 @@ export type ShopifyCatalogVariantNode = {
     id: string;
     sku?: string | null;
     tracked: boolean;
+    requiresShipping?: boolean;
     unitCost: { amount: string } | null;
   } | null;
 };

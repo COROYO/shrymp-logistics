@@ -60,6 +60,30 @@ function articles(html: string): string[] {
 }
 
 describe("SlipBody pick list", () => {
+  it("prints the digital-product note and a checkbox on both pages", () => {
+    const data = view(true);
+    data.lineItems = [
+      ...data.lineItems,
+      {
+        id: "li-digital",
+        variant_id: "v-digital",
+        variant_gid: null,
+        qty: 1,
+        title: "Online-Kurs",
+        sku: "DIGI",
+        requires_shipping: false,
+      },
+    ];
+    const html = renderToStaticMarkup(createElement(SlipBody, { data }));
+    const pages = articles(html);
+    expect(pages).toHaveLength(2);
+    for (const page of pages) {
+      expect(page).toContain("Online-Kurs");
+      expect(page).toContain("Digitales Produkt - Zugang per E-Mail");
+      expect(page).toContain("h-[4.5mm]");
+    }
+  });
+
   it("prints only the delivery note when the setting is off", () => {
     const html = renderToStaticMarkup(createElement(SlipBody, { data: view(false) }));
     expect(articles(html)).toHaveLength(1);

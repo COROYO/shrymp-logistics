@@ -112,6 +112,7 @@ export function buildVariantsFromOptions(
       position: index,
       on_hand: prior?.on_hand ?? 0,
       inventory_tracked: prior?.inventory_tracked ?? true,
+      requires_shipping: prior?.requires_shipping,
       inventory_policy: prior?.inventory_policy ?? "DENY",
       unit_cost_cents: prior?.unit_cost_cents ?? null,
     };

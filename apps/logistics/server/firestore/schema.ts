@@ -124,6 +124,11 @@ export const VariantSchema = z.object({
   reserved_total: z.number().int().nonnegative().default(0),
   available: z.number().int().default(0),
   inventory_tracked: z.boolean().default(true),
+  /**
+   * Shopify `InventoryItem.requiresShipping`. False means a digital product
+   * (no physical shipment). Missing on older docs is treated as physical.
+   */
+  requires_shipping: z.boolean().default(true),
   inventory_policy: z.enum(["DENY", "CONTINUE"]).default("DENY"),
   unit_cost_cents: z.number().int().nonnegative().nullable().default(null),
   updated_at: FirestoreTimestamp,
@@ -256,6 +261,12 @@ export const OrderLineItemSchema = z.object({
   bundle: OrderLineItemBundleSchema.optional(),
   /** Manual / custom Shopify line: display only, never reserved or batched. */
   custom: z.boolean().optional(),
+  /**
+   * Shopify `LineItem.requiresShipping`. False = digital (access by email,
+   * no stock). Absent on orders synced before the flag existed — callers
+   * fall back to the variant.
+   */
+  requires_shipping: z.boolean().optional(),
   /** shopify = mirrored; automation = local-only (never pushed to Shopify). */
   source: z.enum(["shopify", "automation"]).optional(),
   automation_rule_id: z.string().optional(),
