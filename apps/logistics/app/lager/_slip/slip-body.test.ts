@@ -76,8 +76,10 @@ describe("SlipBody pick list", () => {
     expect(pages[0]).toContain("page-break-after:always");
     expect(pages[0]).toContain("Lieferadresse");
     expect(pages[0]).toContain("Seite(n)");
+    expect(pages[0]).not.toContain("BITTE NICHT DEM KUNDEN MITLIEFERN");
 
     const pick = pages[1]!;
+    expect(pick).toContain("BITTE NICHT DEM KUNDEN MITLIEFERN");
     expect(pick).toContain("Pickliste");
     expect(pick).toContain("Kd.-Nr.");
     expect(pick).toContain("42");
@@ -154,6 +156,7 @@ describe("SlipBody pack control", () => {
     expect(pages[1]).not.toContain("Pickliste");
     expect(pages[1]).not.toContain("Nachlieferung");
     expect(pages[1]).not.toContain("gepackt von");
-    expect(pages[1]).toContain(branding.brand_name);
+    expect(pages[1]).toContain("BITTE NICHT DEM KUNDEN MITLIEFERN");
+    expect(pages[1]).not.toContain(branding.brand_name);
   });
 });

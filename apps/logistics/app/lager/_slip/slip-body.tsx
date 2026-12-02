@@ -92,6 +92,7 @@ function SlipDocument({
     ? headerFlags.show_header_ls_no
     : branding.show_header_ls_no;
   const hasLetterhead =
+    isPickList ||
     showBrand ||
     showEyebrow ||
     showAddress ||
@@ -139,6 +140,11 @@ function SlipDocument({
         style={{ borderColor: accent }}
       >
         <div>
+          {isPickList ? (
+            <p className="text-[12pt] font-bold leading-snug text-brand-ink">
+              BITTE NICHT DEM KUNDEN MITLIEFERN: INTERNES DOKUMENT
+            </p>
+          ) : null}
           {showEyebrow ? (
             <div
               className="text-[10pt] font-semibold uppercase tracking-[0.18em]"
@@ -147,7 +153,7 @@ function SlipDocument({
               {branding.eyebrow}
             </div>
           ) : null}
-          {showBrand ? (
+          {showBrand && !isPickList ? (
           <div
             className="mt-1 text-xl font-bold tracking-tight"
             style={{ color: header }}
