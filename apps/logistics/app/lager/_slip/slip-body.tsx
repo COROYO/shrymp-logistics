@@ -65,17 +65,13 @@ function SlipDocument({
   const showVariant = sections.some((section) =>
     section.lines.some((line) => line.variantTitle),
   );
-  const hasDigital = sections.some((section) =>
-    section.lines.some((line) => line.digital),
-  );
   const columnCount =
     1 +
     Number(isPickList) +
     Number(showVariant) +
     Number(showBin) +
     Number(showQty) +
-    Number(showCharge) +
-    Number(hasDigital);
+    Number(showCharge);
   const documentTitle = isPickList ? "Pickliste" : branding.document_title;
   const chrome = isPickList ? (data.packControl ?? null) : null;
   const headerFlags = chrome?.header ?? null;
@@ -294,11 +290,6 @@ function SlipDocument({
                 {t("charge")}
               </th>
             ) : null}
-            {hasDigital ? (
-              <th className="w-[14mm] px-2 py-2 text-center text-[10pt] font-semibold">
-                ✓
-              </th>
-            ) : null}
           </tr>
         </thead>
         <tbody>
@@ -353,7 +344,7 @@ function SlipDocument({
                 >
                   {isPickList ? (
                     <td className="px-2 py-2 text-center align-middle">
-                      {line.digital ? null : <PenTick />}
+                      <PenTick />
                     </td>
                   ) : null}
                   <td className={`px-3 py-2 pr-4 ${section.bundle ? "pl-6" : ""}`}>
@@ -441,11 +432,6 @@ function SlipDocument({
                           ))}
                         </div>
                       )}
-                    </td>
-                  ) : null}
-                  {hasDigital ? (
-                    <td className="px-2 py-2 text-center align-middle">
-                      {line.digital ? <DigitalTick label={t("digital")} /> : null}
                     </td>
                   ) : null}
                 </tr>
@@ -607,34 +593,17 @@ function MetaRow({
 
 function DigitalLineNote() {
   const t = useTranslations("packingSlip");
-  const label = t("digital");
   return (
-    <div className="mt-1 flex items-center gap-2 text-[9pt] text-brand-navy">
-      <DigitalTick label={label} />
-      <span>{label}</span>
-    </div>
+    <div className="mt-0.5 text-[9pt] text-brand-navy/70">{t("digital")}</div>
   );
 }
 
-/** Empty square to tick with a pen while picking a physical line. */
+/** Empty square to tick with a pen while picking. */
 function PenTick() {
   return (
     <span
       data-tick-box="pick"
       className="inline-block border-2 border-zinc-800"
-      style={{ width: "5mm", height: "5mm" }}
-    />
-  );
-}
-
-/** Checkbox for a digital line: confirm that access was sent by email. */
-function DigitalTick({ label }: { label: string }) {
-  return (
-    <input
-      type="checkbox"
-      data-tick-box="digital"
-      aria-label={label}
-      className="shrink-0 accent-zinc-900"
       style={{ width: "5mm", height: "5mm" }}
     />
   );

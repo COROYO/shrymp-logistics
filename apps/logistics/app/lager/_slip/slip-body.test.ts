@@ -60,7 +60,7 @@ function articles(html: string): string[] {
 }
 
 describe("SlipBody pick list", () => {
-  it("prints the digital-product note and a checkbox on both pages", () => {
+  it("prints the digital-product note without its own checkbox", () => {
     const data = view(true);
     data.lineItems = [
       ...data.lineItems,
@@ -80,13 +80,10 @@ describe("SlipBody pick list", () => {
     for (const page of pages) {
       expect(page).toContain("Online-Kurs");
       expect(page).toContain("Digitales Produkt - Zugang per E-Mail");
-      const digital = page.split("Online-Kurs")[1] ?? "";
-      const boxes = digital.split('data-tick-box="digital"').length - 1;
-      expect(boxes).toBe(2);
-      expect(digital).toContain('type="checkbox"');
-      expect(digital).not.toContain('data-tick-box="pick"');
+      expect(page).not.toContain('type="checkbox"');
     }
-    expect(pages[1]!.split("Online-Kurs")[0]).toContain('data-tick-box="pick"');
+    expect(pages[0]).not.toContain('data-tick-box="pick"');
+    expect(pages[1]!.split('data-tick-box="pick"').length - 1).toBe(2);
   });
 
   it("prints only the delivery note when the setting is off", () => {
