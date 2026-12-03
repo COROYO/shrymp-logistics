@@ -80,8 +80,13 @@ describe("SlipBody pick list", () => {
     for (const page of pages) {
       expect(page).toContain("Online-Kurs");
       expect(page).toContain("Digitales Produkt - Zugang per E-Mail");
-      expect(page).toContain("h-[4.5mm]");
+      const digital = page.split("Online-Kurs")[1] ?? "";
+      const boxes = digital.split('data-tick-box="digital"').length - 1;
+      expect(boxes).toBe(2);
+      expect(digital).toContain('type="checkbox"');
+      expect(digital).not.toContain('data-tick-box="pick"');
     }
+    expect(pages[1]!.split("Online-Kurs")[0]).toContain('data-tick-box="pick"');
   });
 
   it("prints only the delivery note when the setting is off", () => {

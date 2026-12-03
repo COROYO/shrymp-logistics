@@ -295,9 +295,12 @@ export default async function PrintPicklist({
                   </div>
                   {li.digital ? (
                     <div className="mt-1 flex items-center gap-2 text-xs text-brand-navy">
-                      <span
-                        className="inline-block h-4 w-4 shrink-0 border-2 border-brand-navy"
-                        aria-hidden
+                      <input
+                        type="checkbox"
+                        data-tick-box="digital"
+                        aria-label={t("digital")}
+                        className="shrink-0 accent-zinc-900"
+                        style={{ width: "5mm", height: "5mm" }}
                       />
                       <span>{t("digital")}</span>
                     </div>
@@ -342,7 +345,17 @@ export default async function PrintPicklist({
                   </td>
                 ) : null}
                 <td className="px-3 py-3 text-center">
-                  <span className="inline-block h-5 w-5 border-2 border-brand-navy"></span>
+                  {li.digital ? (
+                    <input
+                      type="checkbox"
+                      data-tick-box="digital"
+                      aria-label={t("digital")}
+                      className="shrink-0 accent-zinc-900"
+                      style={{ width: "5mm", height: "5mm" }}
+                    />
+                  ) : (
+                    <span className="inline-block h-5 w-5 border-2 border-brand-navy"></span>
+                  )}
                 </td>
               </tr>
             );
